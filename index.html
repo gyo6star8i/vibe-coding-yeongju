@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩을 몰라도 만드는 바이브코딩</title>
+<style>
+:root{
+  --bg:#F3F3EF; --card:#FAFAF7; --soft:#E6E6DF; --mint:#DCE6E0; --line:#D3D3C6;
+  --ink:#363636; --sub:#7A7A72; --green:#508172; --green-ink:#FFFFFF; --orange:#E97132;
+  --ok:#508172; --no:#E97132;
+  --radius:14px; --shadow:0 1px 3px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1B1E1C; --card:#232825; --soft:#2C322E; --mint:#28362F; --line:#3A413C;
+    --ink:#ECECE7; --sub:#A3A39A; --green:#5E9483; --green-ink:#FFFFFF; --orange:#F08A52;
+    --ok:#7FB2A2; --no:#F08A52; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  font-size:19px; line-height:1.65; -webkit-text-size-adjust:100%; word-break:keep-all;
+}
+/* 상단 바 */
+.topbar{
+  position:sticky; top:0; z-index:10;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 20px; background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line); font-size:17px;
+}
+.topbar .name{color:var(--green); font-weight:700}
+.topbar .count{color:var(--sub); font-variant-numeric:tabular-nums}
+.progress{position:absolute; left:0; bottom:-1px; height:3px; background:var(--green); transition:width .3s}
+/* 화면 */
+main{max-width:980px; margin:0 auto; padding:28px 20px 120px}
+.screen{display:none; animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.no{display:inline-block; font-size:16px; color:var(--sub); margin-bottom:4px}
+h2{font-size:clamp(28px,5vw,42px); font-weight:600; letter-spacing:-.02em; margin:0 0 6px; line-height:1.3}
+h2::after{content:""; display:block; width:44px; height:3px; background:var(--green); margin-top:12px}
+.lead{color:var(--sub); margin:0 0 22px}
+.tag{display:inline-block; font-size:16px; font-weight:700; color:var(--orange); margin-right:6px}
+/* 공통 블록 */
+.grid{display:grid; gap:14px; margin-top:22px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.side{grid-template-columns:1fr 1.35fr}
+.box{background:var(--soft); border-radius:var(--radius); padding:20px}
+.box.white{background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow)}
+.box.green{background:var(--green); color:var(--green-ink)}
+.box.green .small{color:rgba(255,255,255,.82)}
+.box h3{margin:0 0 8px; font-size:24px; font-weight:600}
+.box .num{font-size:29px; color:var(--green); font-weight:500}
+.box.green .num{color:#fff}
+.big{font-size:clamp(26px,4vw,36px); font-weight:600; line-height:1.4; margin:0}
+.small{font-size:17px; color:var(--sub); margin:0}
+.hr{height:1px; background:rgba(255,255,255,.4); margin:18px 0}
+ul.dot{margin:0; padding:0; list-style:none}
+ul.dot li{padding-left:14px; position:relative; margin:4px 0}
+ul.dot li::before{content:"·"; position:absolute; left:0}
+.row{display:flex; align-items:center; gap:16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px}
+.row .k{min-width:72px; color:var(--green); font-weight:600; font-size:22px}
+.row .d{font-size:18px}
+.dia{flex:0 0 auto; width:40px; height:40px; display:grid; place-items:center; background:var(--green); color:#fff; font-size:16px; transform:rotate(45deg); border-radius:4px}
+.dia span{transform:rotate(-45deg)}
+.dia.alt{background:#BABAA9}
+.flow{display:flex; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap}
+.flow .step{flex:1 1 150px; text-align:center; padding:12px; border-radius:10px; background:var(--soft); font-size:18px}
+.flow .step.last{background:var(--green); color:#fff}
+.flow .arr{color:var(--sub)}
+.note{margin-top:14px; text-align:center; background:var(--mint); border-radius:var(--radius); padding:16px; font-size:19px}
+.note.line{background:transparent; border:1px solid var(--line)}
+.hl{color:var(--green); font-weight:700}
+.req{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px; font-size:18px; line-height:1.9}
+.req .label{display:inline-block; background:var(--green); color:#fff; font-size:16px; padding:2px 14px; border-radius:6px; margin-bottom:10px}
+.req .o{color:var(--orange)}
+/* 참여 요소 */
+.act{margin-top:22px; background:var(--card); border:1.5px dashed var(--green); border-radius:var(--radius); padding:18px 20px}
+.act .head{font-size:16px; font-weight:700; color:var(--green); margin-bottom:8px}
+details{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin-top:22px; overflow:hidden}
+summary{cursor:pointer; padding:16px 20px; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"눌러서 답 보기 ▾"; font-size:16px; font-weight:400; color:var(--green); white-space:nowrap}
+details[open] summary::after{content:"접기 ▴"}
+details .ans{padding:0 20px 18px; color:var(--ink)}
+.q p.qt{font-weight:600; margin:0 0 10px}
+.opts{display:grid; gap:8px}
+.opt{font:inherit; text-align:left; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok); background:color-mix(in srgb,var(--ok) 14%,transparent); font-weight:600}
+.opt.wrong{border-color:var(--no); background:color-mix(in srgb,var(--no) 12%,transparent)}
+.exp{display:none; margin-top:10px; padding:12px 14px; border-radius:10px; background:var(--mint); font-size:18px}
+.exp.show{display:block}
+.exp b{margin-right:4px}
+.retry{font:inherit; font-size:16px; margin-top:8px; background:none; border:none; color:var(--green); cursor:pointer; padding:0; text-decoration:underline}
+/* 토글 체크리스트 */
+.check{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0; border-bottom:1px solid var(--line)}
+.check:last-of-type{border-bottom:none}
+.check .t b{display:block}
+.check .t span{font-size:17px; color:var(--sub)}
+.sw{position:relative; flex:0 0 auto; width:50px; height:30px}
+.sw input{opacity:0; width:0; height:0; position:absolute}
+.sw i{position:absolute; inset:0; border-radius:30px; background:var(--line); transition:.2s; cursor:pointer}
+.sw i::before{content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw input:checked + i{background:var(--green)}
+.sw input:checked + i::before{transform:translateX(20px)}
+.sw input:focus-visible + i{outline:2px solid var(--orange); outline-offset:2px}
+.meter{font-size:17px; color:var(--sub); margin-top:8px}
+.meter.done{color:var(--green); font-weight:700}
+/* 입력 */
+label.f{display:block; font-size:17px; color:var(--sub); margin:10px 0 4px}
+input[type=text]{width:100%; font:inherit; font-size:19px; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+input[type=text]:focus{outline:2px solid var(--green); border-color:transparent}
+.out{margin-top:14px; padding:16px; border-radius:var(--radius); background:var(--green); color:#fff; font-size:22px; font-weight:600; min-height:58px}
+.out.empty{background:var(--soft); color:var(--sub); font-weight:400; font-size:18px}
+.btn{font:inherit; padding:12px 18px; border-radius:10px; border:none; background:var(--green); color:#fff; cursor:pointer; font-weight:600}
+.btn.ghost{background:transparent; color:var(--green); border:1px solid var(--green)}
+.priv{font-size:16px; color:var(--sub); margin-top:10px}
+/* 표지 */
+.cover{text-align:center; padding:6vh 0 2vh}
+.cover .app{color:var(--green); font-weight:700; font-size:18px}
+.cover h1{font-size:clamp(40px,8vw,70px); line-height:1.2; letter-spacing:-.03em; margin:10px 0 16px; font-weight:700}
+.cover h1 .g{color:var(--green)}
+.cover .bar{display:inline-block; background:var(--green); color:#fff; padding:6px 20px; border-radius:6px; font-size:19px}
+.cover .meta{color:var(--sub); font-size:17px; margin-top:22px}
+/* 하단 내비 */
+nav.pager{
+  position:fixed; left:0; right:0; bottom:0; z-index:10;
+  display:flex; justify-content:center; gap:12px; padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 85%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+}
+nav.pager button{flex:0 1 200px; font:inherit; font-size:19px; padding:13px; border-radius:12px; cursor:pointer; font-weight:600; transition:.2s}
+#prev{background:var(--card); color:var(--ink); border:1px solid var(--line)}
+#next{background:var(--green); color:#fff; border:1px solid var(--green)}
+nav.pager button:disabled{opacity:.35; cursor:default}
+footer{text-align:center; font-size:14px; color:var(--sub); margin-top:40px}
+.score{margin-top:20px; text-align:center; font-size:24px; font-weight:700; color:var(--green)}
+.quiz-item{margin-top:18px}
+@media (max-width:720px){
+  main{padding:20px 16px 110px}
+  .g2,.g3,.side{grid-template-columns:1fr}
+  .flow .arr{display:none}
+  .flow .step{flex-basis:100%}
+  .row{padding:14px}
+  .row .k{min-width:60px; font-size:19px}
+  .box{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="name">바이브코딩 연수</span>
+  <span class="count" id="count">1 / 16</span>
+  <div class="progress" id="progress"></div>
+</div>
+
+<main>
+
+<!-- 1 -->
+<section class="screen" data-title="표지">
+  <div class="cover">
+    <div class="app">영주 관내 초등교사 연수</div>
+    <h1><span class="g">코딩을 몰라도 만드는</span><br>바이브코딩</h1>
+    <span class="bar">말로 설명하고, AI와 만들고, 주소로 공유하기</span>
+    <p class="meta">영주 관내 저경력 초등교사 연수 · 2시간<br>구미초등학교 교감 Ph.D. 이희명</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="screen">
+  <span class="no">02</span>
+  <h2>이런 걸 말로 만들었습니다</h2>
+  <div class="grid side">
+    <div class="box green">
+      <p class="big">코드 한 줄<br>쓰지 않고<br>만든 도구</p>
+      <div class="hr"></div>
+      <p class="small">모두 AI와의<br>대화로 완성</p>
+    </div>
+    <div class="grid" style="margin-top:0">
+      <div class="row"><div class="dia"><span>01</span></div><div><b>급식 알리미</b><div class="small">오늘 급식 메뉴를 바로 확인</div></div></div>
+      <div class="row"><div class="dia alt"><span>02</span></div><div><b>PDF 개인정보 마스킹</b><div class="small">문서 속 개인정보를 자동으로 가림</div></div></div>
+      <div class="row"><div class="dia"><span>03</span></div><div><b>전보내신서 점검기</b><div class="small">내신서 자료를 올리면 바로 판정</div></div></div>
+    </div>
+  </div>
+  <details>
+    <summary>Q. 이 도구들을 만들 때 코드를 몇 줄 직접 썼을까요?</summary>
+    <div class="ans">한 줄도 쓰지 않음. 모두 AI와의 대화로 완성.</div>
+  </details>
+</section>
+
+<!-- 3 -->
+<section class="screen">
+  <span class="no">03</span>
+  <h2>오늘의 학습목표</h2>
+  <div class="grid side">
+    <div class="box green">
+      <p class="big">설명하고,<br>만들고,<br>공유하기</p>
+      <div class="hr"></div>
+      <p class="small">2시간 뒤 손에 남는<br>내 도구 하나</p>
+    </div>
+    <div class="grid" style="margin-top:0">
+      <div class="row"><div class="dia"><span>01</span></div><div><b>원리 설명하기</b><div class="small">바이브코딩의 개념과 작동 원리를 설명할 수 있다</div></div></div>
+      <div class="row"><div class="dia alt"><span>02</span></div><div><b>만들고 공유하기</b><div class="small">수업용 웹 도구를 만들어 깃허브로 공유할 수 있다</div></div></div>
+      <div class="row"><div class="dia"><span>03</span></div><div><b>오늘의 순서</b><div class="small">개요 → 원리 → 직접 만들기 → 공유</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="screen">
+  <span class="no">04</span>
+  <h2>바이브코딩이란: 코드 대신 말로</h2>
+  <div class="grid g2">
+    <div class="box">
+      <h3>기존 코딩</h3>
+      <ul class="dot"><li>문법부터 배워야 함</li><li>코드를 한 줄씩 직접 작성</li><li>오류도 직접 찾아 고침</li></ul>
+    </div>
+    <div class="box green">
+      <h3>바이브코딩</h3>
+      <ul class="dot"><li>만들고 싶은 것을 말로 설명</li><li>코드 작성은 AI가 담당</li><li>교사는 실행해 보고 확인</li></ul>
+    </div>
+  </div>
+  <div class="note line">코드는 AI가, <span class="hl">무엇을 만들지 정하는 일</span>은 교사가</div>
+  <details>
+    <summary>Q. 바이브코딩에서도 교사에게 남는 일은?</summary>
+    <div class="ans">무엇을 만들지 정하는 일, 실행해 보고 확인하는 일.</div>
+  </details>
+</section>
+
+<!-- 5 -->
+<section class="screen">
+  <span class="no">05</span>
+  <h2>원리: 요청 → 확인 → 수정의 반복</h2>
+  <div class="grid g3">
+    <div class="box green"><div class="num">01</div><h3>요청</h3><p class="small">“이런 도구를<br>만들어 줘”</p></div>
+    <div class="box"><div class="num">02</div><h3>확인</h3><p class="small">받은 결과를 실행해<br>직접 써 보기</p></div>
+    <div class="box"><div class="num">03</div><h3>수정</h3><p class="small">“이 부분을<br>이렇게 바꿔 줘”</p></div>
+  </div>
+  <div class="note">한 번에 완성되지 않음<br><span class="hl">짧게 여러 번 반복하며 완성</span></div>
+  <details>
+    <summary>Q. 처음 받은 결과가 마음에 들지 않으면?</summary>
+    <div class="ans">당연한 일. 고칠 점을 말로 다시 요청 → 실행해 확인 → 다시 수정 요청.</div>
+  </details>
+</section>
+
+<!-- 6 -->
+<section class="screen">
+  <span class="no">06</span>
+  <h2>좋은 요청은 네 칸으로</h2>
+  <div class="grid side">
+    <div class="req">
+      <span class="label">요청문 예시</span><br>
+      초등 3학년 받아쓰기 연습용 웹페이지를 만들어줘.<br>
+      HTML 파일 하나로 만들어줘.<br>
+      - 대상: <span class="o">【초등 3학년 학생】</span><br>
+      - 기능: <span class="o">【낱말 카드 넘기며 정답 확인】</span><br>
+      - 화면: <span class="o">【큰 글씨, 버튼 두 개】</span><br>
+      - 조건: <span class="o">【학생 이름 입력 받지 않기】</span><br>
+      먼저 화면 구성부터 설명해줘.
+    </div>
+    <div class="grid" style="margin-top:0">
+      <div class="row"><div class="k">대상</div><div class="d"><b>누가 쓰는지</b><div class="small">“초등 3학년 학생”</div></div></div>
+      <div class="row"><div class="k">기능</div><div class="d"><b>무엇을 하는지</b><div class="small">낱말 카드 넘기기·정답 확인</div></div></div>
+      <div class="row"><div class="k">화면</div><div class="d"><b>어떻게 보이는지</b><div class="small">큰 글씨, 버튼 두 개</div></div></div>
+      <div class="row" style="background:var(--green);color:#fff;border-color:var(--green)"><div class="k" style="color:#fff">조건</div><div class="d"><b>지켜야 할 것</b><div class="small" style="color:rgba(255,255,255,.85)">“개인정보 입력 받지 않기”</div></div></div>
+    </div>
+  </div>
+  <div class="act q" data-answer="3">
+    <div class="head">보기 고르기</div>
+    <p class="qt">다음 중 ‘조건’ 칸에 들어갈 내용은?</p>
+    <div class="opts">
+      <button class="opt" data-i="0" data-exp="‘누가 쓰는지’이므로 대상 칸에 들어감.">초등 3학년 학생</button>
+      <button class="opt" data-i="1" data-exp="‘어떻게 보이는지’이므로 화면 칸에 들어감.">큰 글씨, 버튼 두 개</button>
+      <button class="opt" data-i="2" data-exp="‘무엇을 하는지’이므로 기능 칸에 들어감.">낱말 카드 넘기며 정답 확인</button>
+      <button class="opt" data-i="3" data-exp="‘지켜야 할 것’이므로 조건 칸에 들어감.">학생 이름 입력 받지 않기</button>
+    </div>
+    <div class="exp"></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="screen">
+  <span class="no">07</span>
+  <h2>만들 때 조심할 것</h2>
+  <div class="grid g3">
+    <div class="box green"><div class="small">01</div><h3>개인정보</h3><p class="small">학생 이름, 성적,<br>상담 기록</p></div>
+    <div class="box"><div class="small">02</div><h3>학생 직접 사용</h3><p class="small">이용 연령 기준·교육청<br>지침 확인 필요</p></div>
+    <div class="box"><div class="small">03</div><h3>남의 저작물</h3><p class="small">출처를 밝힐 수 없는<br>그림과 자료</p></div>
+  </div>
+  <div class="flow">
+    <div class="step">가상 데이터로 바꾸기</div><span class="arr">→</span>
+    <div class="step">지침 확인 후 쓰기</div><span class="arr">→</span>
+    <div class="step last">출처 적기</div>
+  </div>
+  <div class="act q" data-answer="1">
+    <div class="head">보기 고르기</div>
+    <p class="qt">우리 반 학생 이름이 들어간 자리 바꾸기 도구를 만들고 싶을 때는?</p>
+    <div class="opts">
+      <button class="opt" data-i="0" data-exp="학생 이름은 개인정보. AI에 그대로 넣지 않기.">학생 명단을 그대로 AI에 붙여 넣는다</button>
+      <button class="opt" data-i="1" data-exp="개인정보는 가상 데이터로 바꿔서 만들기.">가상의 이름으로 바꿔서 만든다</button>
+      <button class="opt" data-i="2" data-exp="학생 직접 사용은 이용 연령 기준·교육청 지침 확인 필요.">학생이 AI에 직접 이름을 입력하게 한다</button>
+    </div>
+    <div class="exp"></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="screen">
+  <span class="no">08</span>
+  <h2><span class="tag">[참여]</span>내 수업에 필요한 도구, 한 문장으로</h2>
+  <div class="grid side">
+    <div class="act" style="margin-top:0">
+      <div class="head">빈칸 채우기</div>
+      <label class="f" for="w1">누가 · 우리 반 ○학년 학생이</label>
+      <input type="text" id="w1" maxlength="20" placeholder="예) 3학년" autocomplete="off">
+      <label class="f" for="w2">언제 · ○○ 시간에 ○○ 할 때</label>
+      <input type="text" id="w2" maxlength="30" placeholder="예) 받아쓰기 연습할 때" autocomplete="off">
+      <label class="f" for="w3">무엇을 · ○○ 하는 ○○ 도구</label>
+      <input type="text" id="w3" maxlength="30" placeholder="예) 낱말 카드" autocomplete="off">
+      <div class="out empty" id="sentence">세 칸을 채우면 한 문장이 완성됩니다</div>
+      <p class="priv">입력한 내용은 저장·전송되지 않음. 새로고침하면 사라짐.</p>
+    </div>
+    <div class="box green">
+      <p class="small">예시</p>
+      <p class="big" style="margin-top:10px">3학년이<br>받아쓰기 연습할 때<br>쓰는 낱말 카드</p>
+      <div class="hr"></div>
+      <p class="small">작고 구체적일수록<br>오늘 안에 완성</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="screen">
+  <span class="no">09</span>
+  <h2>시연: 대화 세 번으로 완성</h2>
+  <div class="grid g3">
+    <div class="box green"><p class="small">첫 번째</p><h3>요청</h3><p class="small">네 칸 요청문으로<br>첫 화면 받기</p></div>
+    <div class="box"><p class="small">두 번째</p><h3>기능 수정</h3><p class="small">안 되는 기능을<br>보이는 대로 설명</p></div>
+    <div class="box"><p class="small">세 번째</p><h3>모양 수정</h3><p class="small">글자 크기·색·배치를<br>하나씩 요청</p></div>
+  </div>
+  <div class="flow">
+    <div class="step">한 번에 하나씩</div><span class="arr">→</span>
+    <div class="step">보이는 대로 말하기</div><span class="arr">→</span>
+    <div class="step last">실행하며 확인</div>
+  </div>
+  <details>
+    <summary>Q. ‘정답 확인’ 버튼이 안 눌릴 때, 보이는 대로 말하면?</summary>
+    <div class="ans">예) “‘정답 확인’ 버튼을 눌러도 아무 변화가 없어. 누르면 정답이 보이게 고쳐 줘.”</div>
+  </details>
+</section>
+
+<!-- 10 -->
+<section class="screen">
+  <span class="no">10</span>
+  <h2><span class="tag">[참여]</span>직접 만들고 고쳐 보기</h2>
+  <div class="note" style="text-align:left"><b class="hl">목표</b>&nbsp; 8장에서 적은 한 문장을 웹 도구 하나로 완성하기</div>
+  <p class="small" id="mySentence" style="margin-top:10px"></p>
+  <div class="act checklist">
+    <div class="head">진행 체크리스트</div>
+    <div class="check"><div class="t"><b>1. 요청하기</b><span>네 칸 요청문으로 AI에게 전달</span></div><label class="sw"><input type="checkbox" aria-label="요청하기 완료"><i></i></label></div>
+    <div class="check"><div class="t"><b>2. 실행하기</b><span>받은 파일을 열어 직접 써 보기</span></div><label class="sw"><input type="checkbox" aria-label="실행하기 완료"><i></i></label></div>
+    <div class="check"><div class="t"><b>3. 고치기</b><span>고칠 점을 한 가지씩 다시 요청</span></div><label class="sw"><input type="checkbox" aria-label="고치기 완료"><i></i></label></div>
+    <div class="meter">0 / 3 완료</div>
+  </div>
+  <p class="small" style="text-align:center;margin-top:14px">약 40분 · 막히면 바로 손 들기 · 개인정보는 넣지 않기</p>
+</section>
+
+<!-- 11 -->
+<section class="screen">
+  <span class="no">11</span>
+  <h2>깃허브는 내 결과물 보관함</h2>
+  <div class="grid side" style="grid-template-columns:1.35fr 1fr">
+    <div class="grid" style="margin-top:0">
+      <div class="row" style="background:var(--soft);border:none"><div class="k">저장소</div><div class="d">내 파일을 담아 두는 폴더</div></div>
+      <div class="row" style="background:var(--soft);border:none"><div class="k">올리기</div><div class="d">파일을 끌어다 놓으면 끝</div></div>
+      <div class="row" style="background:var(--soft);border:none"><div class="k">공개</div><div class="d">주소만 알면 누구나 열람</div></div>
+    </div>
+    <div class="box green">
+      <p class="small">오늘 익힐 것</p>
+      <p class="big" style="margin-top:10px">파일<br>올리기<br>하나만</p>
+      <div class="hr"></div>
+      <p class="small">명령어 입력<br>필요 없음</p>
+    </div>
+  </div>
+  <details>
+    <summary>Q. 깃허브를 쓰려면 명령어를 배워야 할까요?</summary>
+    <div class="ans">필요 없음. 오늘은 파일을 끌어다 놓아 올리기 하나만.</div>
+  </details>
+</section>
+
+<!-- 12 -->
+<section class="screen">
+  <span class="no">12</span>
+  <h2>GitHub Pages로 주소 만들기</h2>
+  <div class="grid g3">
+    <div class="box"><div class="num">01</div><h3>저장소 만들기</h3><p class="small">공개(Public)로<br>새 저장소 생성</p></div>
+    <div class="box green"><div class="num">02</div><h3>파일 올리기</h3><p class="small">파일 이름을<br>index.html로 저장 후 업로드</p></div>
+    <div class="box"><div class="num">03</div><h3>Pages 켜기</h3><p class="small">Settings → Pages에서<br>main 브랜치 선택 후 저장</p></div>
+  </div>
+  <div class="note">완성된 주소 형식<br><span class="hl">아이디.github.io/저장소이름</span></div>
+  <div class="act checklist">
+    <div class="head">따라 하며 체크</div>
+    <div class="check"><div class="t"><b>저장소 만들기</b><span>공개(Public)로 새 저장소 생성</span></div><label class="sw"><input type="checkbox" aria-label="저장소 만들기 완료"><i></i></label></div>
+    <div class="check"><div class="t"><b>파일 올리기</b><span>index.html로 저장 후 업로드</span></div><label class="sw"><input type="checkbox" aria-label="파일 올리기 완료"><i></i></label></div>
+    <div class="check"><div class="t"><b>Pages 켜기</b><span>Settings → Pages에서 main 브랜치 선택 후 저장</span></div><label class="sw"><input type="checkbox" aria-label="Pages 켜기 완료"><i></i></label></div>
+    <div class="meter">0 / 3 완료</div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="screen">
+  <span class="no">13</span>
+  <h2>막혔을 때는 AI에게 그대로</h2>
+  <div class="grid g2">
+    <div class="box">
+      <h3>혼자 고치려 하면</h3>
+      <ul class="dot"><li>코드를 읽느라 시간 소모</li><li>고친 곳이 또 깨짐</li><li>실습 시간 내내 제자리</li></ul>
+    </div>
+    <div class="box green">
+      <h3>AI에게 보여 주면</h3>
+      <ul class="dot"><li>오류 메시지를 그대로 붙여 넣기</li><li>보이는 증상을 말로 설명</li><li>화면 캡처를 함께 전달</li></ul>
+    </div>
+  </div>
+  <div class="note line">코드는 읽지 않아도 됨, <span class="hl">보이는 대로 말하기</span></div>
+  <details>
+    <summary>Q. 화면이 깨졌을 때 AI에게 함께 줄 것 세 가지는?</summary>
+    <div class="ans">오류 메시지 그대로 · 보이는 증상 설명 · 화면 캡처.</div>
+  </details>
+</section>
+
+<!-- 14 -->
+<section class="screen">
+  <span class="no">14</span>
+  <h2>오늘 만든 것 돌아보기</h2>
+  <div class="grid side" style="grid-template-columns:1.35fr 1fr">
+    <div class="grid" style="margin-top:0">
+      <div class="row" style="background:var(--soft);border:none"><div class="k">개요</div><div class="d">말로 설명하면 AI가 코드 작성</div></div>
+      <div class="row" style="background:var(--soft);border:none"><div class="k">원리</div><div class="d">요청 → 확인 → 수정의 반복</div></div>
+      <div class="row" style="background:var(--soft);border:none"><div class="k">적용</div><div class="d">내 도구를 주소 하나로 공유</div></div>
+    </div>
+    <div class="box green">
+      <p class="small">2시간 전과 지금</p>
+      <p class="big" style="margin-top:10px">없던 도구가<br>주소 하나로<br>생김</p>
+      <div class="hr"></div>
+      <p class="small">옆 사람 주소로<br>서로 써 보기</p>
+    </div>
+  </div>
+  <div class="act checklist">
+    <div class="head">오늘 해낸 것 체크</div>
+    <div class="check"><div class="t"><b>개요</b><span>바이브코딩이 무엇인지 말할 수 있음</span></div><label class="sw"><input type="checkbox" aria-label="개요 확인"><i></i></label></div>
+    <div class="check"><div class="t"><b>원리</b><span>요청 → 확인 → 수정의 반복을 해 봄</span></div><label class="sw"><input type="checkbox" aria-label="원리 확인"><i></i></label></div>
+    <div class="check"><div class="t"><b>적용</b><span>내 도구 주소를 옆 사람과 서로 써 봄</span></div><label class="sw"><input type="checkbox" aria-label="적용 확인"><i></i></label></div>
+    <div class="meter">0 / 3 완료</div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="screen">
+  <span class="no">15</span>
+  <h2>다음 단계: 혼자서도 계속</h2>
+  <div class="grid g3">
+    <div class="box"><p class="small">이번 주</p><h3>써 보기</h3><p class="small">오늘 만든 도구를<br>수업에서 한 번 사용</p></div>
+    <div class="box green"><p class="small">이번 달</p><h3>고치기</h3><p class="small">학생 반응을 보고<br>한 가지씩 수정</p></div>
+    <div class="box"><p class="small">다음 학기</p><h3>새로 만들기</h3><p class="small">두 번째 도구는<br>더 빨리 완성</p></div>
+  </div>
+  <div class="flow">
+    <div class="step">작게 만들기</div><span class="arr">→</span>
+    <div class="step">자주 써 보기</div><span class="arr">→</span>
+    <div class="step last">동료와 공유</div>
+  </div>
+  <div class="act">
+    <div class="head">한 줄 다짐 적기</div>
+    <label class="f" for="pledge">이번 주에 내 도구로 해 볼 한 가지</label>
+    <input type="text" id="pledge" maxlength="60" placeholder="예) 금요일 국어 시간에 낱말 카드 써 보기" autocomplete="off">
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn" id="pledgeBtn" type="button">다짐 정하기</button>
+      <button class="btn ghost" id="pledgeClear" type="button">지우기</button>
+    </div>
+    <div class="out empty" id="pledgeOut">나의 다짐이 여기에 표시됩니다</div>
+    <p class="priv">입력한 내용은 저장·전송되지 않음. 새로고침하면 사라짐.</p>
+  </div>
+</section>
+
+<!-- 16 확인 문제 -->
+<section class="screen" id="final">
+  <span class="no">확인 문제</span>
+  <h2>오늘 배운 것, 세 문제로 확인</h2>
+  <p class="lead">보기를 고르면 바로 해설이 나옵니다.</p>
+
+  <div class="act q quiz-item" data-answer="0" data-final>
+    <div class="head">문제 1</div>
+    <p class="qt">바이브코딩에서 코드 작성을 맡는 것은?</p>
+    <div class="opts">
+      <button class="opt" data-i="0">AI</button>
+      <button class="opt" data-i="1">교사</button>
+      <button class="opt" data-i="2">학생</button>
+    </div>
+    <div class="exp" data-text="코드 작성은 AI가 담당. 교사는 만들고 싶은 것을 말로 설명하고, 실행해 보고 확인. 코드는 AI가, 무엇을 만들지 정하는 일은 교사가."></div>
+  </div>
+
+  <div class="act q quiz-item" data-answer="1" data-final>
+    <div class="head">문제 2</div>
+    <p class="qt">바이브코딩의 작동 원리로 알맞은 것은?</p>
+    <div class="opts">
+      <button class="opt" data-i="0">한 번에 정확히 요청해 바로 완성</button>
+      <button class="opt" data-i="1">요청 → 확인 → 수정의 반복</button>
+      <button class="opt" data-i="2">코드를 직접 고친 뒤 AI에게 확인</button>
+    </div>
+    <div class="exp" data-text="한 번에 완성되지 않음. “이런 도구를 만들어 줘”로 요청하고, 실행해 써 보며 확인하고, “이 부분을 이렇게 바꿔 줘”로 수정. 짧게 여러 번 반복하며 완성."></div>
+  </div>
+
+  <div class="act q quiz-item" data-answer="2" data-final>
+    <div class="head">문제 3</div>
+    <p class="qt">GitHub Pages로 주소를 만들 때 올리는 파일의 이름은?</p>
+    <div class="opts">
+      <button class="opt" data-i="0">main.html</button>
+      <button class="opt" data-i="1">github.io</button>
+      <button class="opt" data-i="2">index.html</button>
+    </div>
+    <div class="exp" data-text="파일 이름을 index.html로 저장 후 업로드. Settings → Pages에서 main 브랜치 선택 후 저장하면 아이디.github.io/저장소이름 형식의 주소 완성."></div>
+  </div>
+
+  <div class="score" id="score"></div>
+  <div style="text-align:center;margin-top:14px">
+    <button class="btn ghost" id="quizReset" type="button">문제 다시 풀기</button>
+  </div>
+  <p style="text-align:center;margin-top:30px" class="big">수고하셨습니다</p>
+  <footer>제작: 구미초 교감 이희명(gyo6@kakao.com)</footer>
+</section>
+
+</main>
+
+<nav class="pager">
+  <button id="prev" type="button">← 이전</button>
+  <button id="next" type="button">다음 →</button>
+</nav>
+
+<script>
+(function(){
+  // 입력 내용은 이 페이지의 메모리에만 있고, 저장·전송하지 않음
+  var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+  var idx = 0;
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var count = document.getElementById('count');
+  var bar = document.getElementById('progress');
+
+  function show(i){
+    idx = Math.max(0, Math.min(screens.length - 1, i));
+    screens.forEach(function(s, k){ s.classList.toggle('on', k === idx); });
+    count.textContent = (idx + 1) + ' / ' + screens.length;
+    bar.style.width = ((idx + 1) / screens.length * 100) + '%';
+    prev.disabled = idx === 0;
+    next.disabled = idx === screens.length - 1;
+    next.textContent = idx === 0 ? '시작하기 →' : '다음 →';
+    window.scrollTo(0, 0);
+    if (idx === 9) updateMySentence();
+  }
+  prev.addEventListener('click', function(){ show(idx - 1); });
+  next.addEventListener('click', function(){ show(idx + 1); });
+  document.addEventListener('keydown', function(e){
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') show(idx + 1);
+    if (e.key === 'ArrowLeft') show(idx - 1);
+  });
+
+  // 보기 고르기 + 바로 해설
+  function setupQuiz(q){
+    var ans = Number(q.getAttribute('data-answer'));
+    var opts = q.querySelectorAll('.opt');
+    var exp = q.querySelector('.exp');
+    opts.forEach(function(b){
+      b.addEventListener('click', function(){
+        var pick = Number(b.getAttribute('data-i'));
+        opts.forEach(function(o){
+          o.disabled = true;
+          if (Number(o.getAttribute('data-i')) === ans) o.classList.add('right');
+        });
+        if (pick !== ans) b.classList.add('wrong');
+        q.setAttribute('data-picked', pick === ans ? 'ok' : 'no');
+        exp.textContent = '';
+        var head = document.createElement('b');
+        head.textContent = pick === ans ? '정답!' : '아쉬워요.';
+        exp.appendChild(head);
+        exp.appendChild(document.createTextNode(' ' + (b.getAttribute('data-exp') || exp.getAttribute('data-text') || '')));
+        if (pick !== ans && b.getAttribute('data-exp')) {
+          var right = q.querySelector('.opt[data-i="' + ans + '"]');
+          exp.appendChild(document.createElement('br'));
+          exp.appendChild(document.createTextNode('정답: ' + right.textContent + ' — ' + right.getAttribute('data-exp')));
+        }
+        exp.classList.add('show');
+        if (!q.hasAttribute('data-final')) addRetry(q);
+        updateScore();
+      });
+    });
+  }
+  function resetQuiz(q){
+    q.querySelectorAll('.opt').forEach(function(o){ o.disabled = false; o.classList.remove('right','wrong'); });
+    var exp = q.querySelector('.exp'); exp.classList.remove('show'); exp.textContent = '';
+    q.removeAttribute('data-picked');
+    var r = q.querySelector('.retry'); if (r) r.remove();
+  }
+  function addRetry(q){
+    if (q.querySelector('.retry')) return;
+    var r = document.createElement('button');
+    r.type = 'button'; r.className = 'retry'; r.textContent = '다시 고르기';
+    r.addEventListener('click', function(){ resetQuiz(q); });
+    q.appendChild(r);
+  }
+  document.querySelectorAll('.q').forEach(setupQuiz);
+
+  var finals = document.querySelectorAll('.q[data-final]');
+  var score = document.getElementById('score');
+  function updateScore(){
+    var done = 0, ok = 0;
+    finals.forEach(function(q){
+      var p = q.getAttribute('data-picked');
+      if (p) done++; if (p === 'ok') ok++;
+    });
+    score.textContent = done === finals.length ? ('3문제 중 ' + ok + '문제 정답') : '';
+  }
+  document.getElementById('quizReset').addEventListener('click', function(){
+    finals.forEach(resetQuiz); updateScore();
+  });
+
+  // 체크리스트 (토글)
+  document.querySelectorAll('.checklist').forEach(function(list){
+    var boxes = list.querySelectorAll('input[type=checkbox]');
+    var meter = list.querySelector('.meter');
+    function upd(){
+      var n = 0; boxes.forEach(function(b){ if (b.checked) n++; });
+      meter.textContent = n === boxes.length ? '모두 완료 ✓' : (n + ' / ' + boxes.length + ' 완료');
+      meter.classList.toggle('done', n === boxes.length);
+    }
+    boxes.forEach(function(b){ b.addEventListener('change', upd); });
+  });
+
+  // 8장: 한 문장 만들기
+  var w1 = document.getElementById('w1'), w2 = document.getElementById('w2'), w3 = document.getElementById('w3');
+  var sentence = document.getElementById('sentence');
+  var mine = '';
+  function buildSentence(){
+    var a = w1.value.trim(), b = w2.value.trim(), c = w3.value.trim();
+    if (a && b && c) {
+      mine = '우리 반 ' + a + ' 학생이 ' + b + ' 쓰는 ' + c;
+      sentence.textContent = mine;
+      sentence.classList.remove('empty');
+    } else {
+      mine = '';
+      sentence.textContent = '세 칸을 채우면 한 문장이 완성됩니다';
+      sentence.classList.add('empty');
+    }
+  }
+  [w1, w2, w3].forEach(function(el){ el.addEventListener('input', buildSentence); });
+  function updateMySentence(){
+    var el = document.getElementById('mySentence');
+    el.textContent = mine ? ('내 한 문장: ' + mine) : '8장에서 한 문장을 적으면 여기에 보입니다.';
+  }
+
+  // 15장: 한 줄 다짐
+  var pledge = document.getElementById('pledge');
+  var pOut = document.getElementById('pledgeOut');
+  function setPledge(){
+    var v = pledge.value.trim();
+    if (!v) { pledge.focus(); return; }
+    pOut.textContent = '나의 다짐: ' + v;
+    pOut.classList.remove('empty');
+  }
+  document.getElementById('pledgeBtn').addEventListener('click', setPledge);
+  pledge.addEventListener('keydown', function(e){ if (e.key === 'Enter') setPledge(); });
+  document.getElementById('pledgeClear').addEventListener('click', function(){
+    pledge.value = '';
+    pOut.textContent = '나의 다짐이 여기에 표시됩니다';
+    pOut.classList.add('empty');
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
